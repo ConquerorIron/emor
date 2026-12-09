@@ -37,6 +37,7 @@ import {
   type GizlenenlerFiltresi,
   pdfGetir,
   type Saglayici,
+  SUBE_ADLARI,
   SUBELER,
   senkronBaslat,
   senkronDurumuGetir,
@@ -607,7 +608,7 @@ export function EFaturalarPage({
     label: t(`efatura.saglayici.${d}`),
   }))
   const subeSecenekleri: SecenekOgesi[] = [
-    ...SUBELER.map((d) => ({ value: d, label: d })),
+    ...SUBELER.map((d) => ({ value: d, label: SUBE_ADLARI[d] })),
     { value: 'bos', label: t('efatura.sube.bos') },
   ]
   // Seçili değer yeni aralığın seçeneklerinde yoksa da görünür kalır

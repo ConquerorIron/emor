@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { EFaturaIslemi } from './efaturaApi'
+import { subeAdi, type EFaturaIslemi } from './efaturaApi'
 
 /**
  * İşlem geçmişi kaydının ayrıntısı okunur metin olarak: RED nedeni, geri
@@ -28,7 +28,10 @@ export function islemAyrintisi(t: TFunction, kayit: EFaturaIslemi): string {
         degismeyen: ayrinti.degismeyen ?? 0,
       })
     case 'sube_degistirildi':
-      return t('efatura.sube.degisim', { onceki: kayit.onceki ?? '—', yeni: kayit.yeni ?? '—' })
+      return t('efatura.sube.degisim', {
+        onceki: kayit.onceki === null ? '—' : subeAdi(kayit.onceki),
+        yeni: kayit.yeni === null ? '—' : subeAdi(kayit.yeni),
+      })
     case 'ice_aktarim_geri_alindi':
       return t('efatura.islem.geriAlmaAyrintisi', {
         dosya: ayrinti.dosya_adi ?? '—',

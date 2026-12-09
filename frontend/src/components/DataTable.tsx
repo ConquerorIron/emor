@@ -14,7 +14,31 @@ export interface DataTableKolonu<T> {
   siralamaAnahtari?: string
   /** sira: satırın tablodaki sırası (0'dan; ör. "Sıra No" kolonu) */
   render: (satir: T, sira: number) => ReactNode
+  /**
+   * Ortak üst başlık: ardışık aynı gruplu kolonlar tek başlığın altında
+   * toplanır ve grup kalın bir kenarlıkla ayrılır (ör. panodaki şubeler).
+   */
+  grup?: string
 }
+
+/** Ardışık kolonları gruplarına göre parçalar (grupsuz kolonlar tek başına) */
+function kolonGruplari<T>(
+  kolonlar: DataTableKolonu<T>[],
+): { grup: string | undefined; kolonlar: DataTableKolonu<T>[] }[] {
+  const parcalar: { grup: string | undefined; kolonlar: DataTableKolonu<T>[] }[] = []
+  for (const kolon of kolonlar) {
+    const son = parcalar.at(-1)
+    if (son !== undefined && kolon.grup !== undefined && son.grup === kolon.grup) {
+      son.kolonlar.push(kolon)
+    } else {
+      parcalar.push({ grup: kolon.grup, kolonlar: [kolon] })
+    }
+  }
+
+  return parcalar
+}
+
+const GRUP_KENARI = 'border-l-2 border-l-slate-300 dark:border-l-slate-600'
 
 interface DataTableProps<T> {
   kolonlar: DataTableKolonu<T>[]
@@ -186,6 +210,19 @@ export function DataTable<T>({
     secilebilenler.length > 0 &&
     secilebilenler.every((satir) => seciliAnahtarlar?.has(satirAnahtari(satir)))
   const kolonSayisi = kolonlar.length + (secimAcik ? 1 : 0)
+  const gruplar = kolonGruplari(kolonlar)
+  const grupluMu = gruplar.some((parca) => parca.grup !== undefined)
+  // Grubun ilk kolonu ve gruptan hemen sonraki kolon kalın kenarlıkla ayrılır
+  const kenarliKolonlar = new Set(
+    gruplar.flatMap((parca, i) => [
+      ...(parca.grup !== undefined ? [parca.kolonlar[0].anahtar] : []),
+      ...(parca.grup !== undefined && gruplar[i + 1] !== undefined
+        ? [gruplar[i + 1].kolonlar[0].anahtar]
+        : []),
+    ]),
+  )
+  const grupKenari = (kolon: DataTableKolonu<T>) =>
+    kenarliKolonlar.has(kolon.anahtar) ? GRUP_KENARI : ''
 
   // Toplamlar veri gelmeden ya da boş tabloda çizilmez
   const toplamlariCiz = (konum: 'ust' | 'alt') =>
@@ -201,7 +238,7 @@ export function DataTable<T>({
             {kolonlar.map((kolon, sira) => (
               <td
                 key={kolon.anahtar}
-                className={`border-r border-b border-slate-200 px-3 py-2 whitespace-nowrap last:border-r-0 dark:border-slate-700 ${hizaSiniflari[kolon.hizala ?? 'sol']}`}
+                className={`border-r border-b border-slate-200 px-3 py-2 whitespace-nowrap last:border-r-0 dark:border-slate-700 ${hizaSiniflari[kolon.hizala ?? 'sol']} ${grupKenari(kolon)}`}
               >
                 {toplam.hucreler[kolon.anahtar] ?? (sira === 0 ? toplam.etiket : null)}
               </td>
@@ -233,6 +270,32 @@ export function DataTable<T>({
           className={`w-full border-collapse ${yaziBoyutu === 'kucuk' ? 'text-xs' : 'text-sm'}`}
         >
           <thead className="bg-slate-50 dark:bg-slate-800/60">
+            {grupluMu ? (
+              <tr>
+                {secimAcik ? (
+                  <th className="border-r border-slate-200 dark:border-slate-700" />
+                ) : null}
+                {gruplar.map((parca) =>
+                  parca.grup === undefined ? (
+                    parca.kolonlar.map((kolon) => (
+                      <th
+                        key={kolon.anahtar}
+                        className={`border-r border-slate-200 last:border-r-0 dark:border-slate-700 ${grupKenari(kolon)}`}
+                      />
+                    ))
+                  ) : (
+                    <th
+                      key={`grup-${parca.kolonlar[0].anahtar}`}
+                      colSpan={parca.kolonlar.length}
+                      scope="colgroup"
+                      className={`border-r border-b border-slate-200 bg-slate-100 px-3 py-1.5 text-center text-xs font-semibold tracking-wide text-slate-600 uppercase last:border-r-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 ${GRUP_KENARI}`}
+                    >
+                      {parca.grup}
+                    </th>
+                  ),
+                )}
+              </tr>
+            ) : null}
             <tr>
               {secimAcik ? (
                 <th className="w-10 border-r border-b border-slate-200 px-3 py-2 text-center dark:border-slate-700">
@@ -255,7 +318,7 @@ export function DataTable<T>({
                     aria-sort={
                       aktif ? (siralama?.yon === 'asc' ? 'ascending' : 'descending') : undefined
                     }
-                    className={`border-r border-b border-slate-200 px-3 py-2 font-semibold whitespace-nowrap text-slate-700 last:border-r-0 dark:border-slate-700 dark:text-slate-200 ${hizaSiniflari[kolon.hizala ?? 'sol']}`}
+                    className={`border-r border-b border-slate-200 px-3 py-2 font-semibold whitespace-nowrap text-slate-700 last:border-r-0 dark:border-slate-700 dark:text-slate-200 ${hizaSiniflari[kolon.hizala ?? 'sol']} ${grupKenari(kolon)}`}
                   >
                     {siralanabilir ? (
                       <button
@@ -323,7 +386,7 @@ export function DataTable<T>({
                     {kolonlar.map((kolon) => (
                       <td
                         key={kolon.anahtar}
-                        className={`border-r border-b border-slate-100 px-3 py-2 last:border-r-0 dark:border-slate-800 ${hizaSiniflari[kolon.hizala ?? 'sol']}`}
+                        className={`border-r border-b border-slate-100 px-3 py-2 last:border-r-0 dark:border-slate-800 ${hizaSiniflari[kolon.hizala ?? 'sol']} ${grupKenari(kolon)}`}
                       >
                         {kolon.render(satir, sira)}
                       </td>

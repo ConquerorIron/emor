@@ -198,7 +198,7 @@ final class TumFaturalarSubeTest extends TestCase
         $tanim = $this->izibiz();
         EntegratorBaglanti::factory()->protel()->canli()->aktif()->create();
         $this->fatura($tanim, 'A1', ['zarf_alici_etiketi' => 'urn:mail:defaultpk@themall.com']);
-        $this->fatura($tanim, 'A2', ['alici_etiketi' => 'urn:mail:defaultpk@themall.com', 'sube_elle' => 'HQ']);
+        $this->fatura($tanim, 'A2', ['alici_etiketi' => 'urn:mail:defaultpk@themall.com', 'sube_elle' => 'Santiye']);
         $this->fatura($tanim, 'A3');
         $kolonlar = ['belge_no' => 'Fatura No', 'sube' => 'Şube', 'alici_etiketi' => 'Alıcı PK'];
         $sorgu = http_build_query(['kolonlar' => array_keys($kolonlar), 'basliklar' => array_values($kolonlar), 'sirala' => 'belge_no', 'yon' => 'asc']);
@@ -214,7 +214,7 @@ final class TumFaturalarSubeTest extends TestCase
         $this->assertSame([
             ['Fatura No', 'Şube', 'Alıcı PK'],
             ['A1', 'Avenuee', 'urn:mail:defaultpk@themall.com'],
-            ['A2', 'HQ', 'urn:mail:defaultpk@themall.com'],
+            ['A2', 'Şantiye', 'urn:mail:defaultpk@themall.com'],
             ['A3', null, null],
         ], $satirlar);
     }

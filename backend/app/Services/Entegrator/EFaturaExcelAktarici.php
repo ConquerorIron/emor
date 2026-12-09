@@ -228,7 +228,7 @@ final class EFaturaExcelAktarici
             // İzibiz etiketi yoksa ERP havuzundaki karşılığı (ekrandaki gibi)
             'gonderici_etiketi' => ['metin', $f->getAttribute('gonderici_etiketi') ?? $f->getAttribute('erp_gonderici_etiketi')],
             'alici_etiketi' => ['metin', EFaturaSubesi::aliciPk($f)],
-            'sube' => ['metin', EFaturaSubesi::gecerli($f)],
+            'sube' => ['metin', EFaturaSubesi::gecerliAdi($f)],
             default => ['metin', $f->getAttribute($anahtar)],
         };
     }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import '@/i18n/i18n'
@@ -77,6 +77,8 @@ describe('SubeSecimi', () => {
 
     expect(kutu).toHaveValue('HQ')
     expect(kutu).toHaveClass('text-blue-900')
+    // Kayıtlı değer ASCII, görünen ad Türkçe
+    expect(within(kutu!).getByRole('option', { name: 'Şantiye' })).toHaveValue('Santiye')
     expect(kutu?.title).toContain('Ayşe')
 
     fireEvent.change(kutu!, { target: { value: '' } })

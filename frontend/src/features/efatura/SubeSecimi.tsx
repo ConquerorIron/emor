@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { apiErrorKey } from '@/api/errors'
 import { zamanGoster } from '@/utils/tarih'
 
-import { SUBELER, type EFatura, type Sube } from './efaturaApi'
+import { SUBE_ADLARI, SUBELER, type EFatura, type Sube } from './efaturaApi'
 import { faturaSatiriniGuncelle } from './faturaOnbellegi'
 import { faturaSubeDegistir } from './faturaIslemApi'
 
@@ -70,11 +70,13 @@ export function SubeSecimi({ fatura, izinli }: { fatura: EFatura; izinli: boolea
       }`}
     >
       <option value="" className={OTOMATIK_RENK}>
-        {sube.otomatik === null ? '—' : t('efatura.sube.otomatikSecenek', { sube: sube.otomatik })}
+        {sube.otomatik === null
+          ? '—'
+          : t('efatura.sube.otomatikSecenek', { sube: SUBE_ADLARI[sube.otomatik] })}
       </option>
       {SUBELER.map((secenek) => (
         <option key={secenek} value={secenek} className={ELLE_RENK}>
-          {secenek}
+          {SUBE_ADLARI[secenek]}
         </option>
       ))}
     </select>

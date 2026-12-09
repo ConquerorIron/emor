@@ -16,6 +16,7 @@ import {
   type FaturaSinifi,
   GELEN_SAGLAYICILARI,
   type Saglayici,
+  SUBE_ADLARI,
   SUBELER,
 } from '@/features/efatura/efaturaApi'
 import {
@@ -404,10 +405,12 @@ export function EFaturaPanosuPage() {
                       />
                     ),
                   })),
-                  // Gelen faturaların şubelere dağılımı (şubesi olmayanlar sayılmaz)
+                  // Gelen faturaların şubelere dağılımı (şubesi olmayanlar sayılmaz);
+                  // kayıt durumu sayılarından ayrı bir başlık altında
                   ...SUBELER.map((sube) => ({
                     anahtar: `sube-${sube}`,
-                    baslik: sube,
+                    baslik: SUBE_ADLARI[sube],
+                    grup: t('efatura.pano.subeGrubu'),
                     hizala: 'sag' as const,
                     render: (p: (typeof veri.portallar)[number]) => (
                       <SayiBaglantisi

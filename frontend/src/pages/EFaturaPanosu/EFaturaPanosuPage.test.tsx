@@ -149,7 +149,13 @@ describe('EFaturaPanosuPage', () => {
       'href',
       '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&gizlenenler=yalniz',
     )
-    // Şube dağılımı: gelen faturalar o portal + şube süzgeciyle açılır
+    // Şube dağılımı kayıt durumu sayılarından ayrı başlık altında; şube adı Türkçe
+    const grup = within(dagilim).getByRole('columnheader', {
+      name: 'Gelen Faturaların Şubelere Dağılımı',
+    })
+    expect(grup).toHaveAttribute('colspan', '4')
+    expect(within(dagilim).getByRole('columnheader', { name: 'Şantiye' })).toBeInTheDocument()
+    // Gelen faturalar o portal + şube süzgeciyle açılır
     expect(within(izibiz).getByRole('link', { name: '1.417' })).toHaveAttribute(
       'href',
       '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&sube=Santiye',

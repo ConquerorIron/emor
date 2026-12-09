@@ -43,6 +43,22 @@ export const SUBELER = ['HQ', 'Santiye', 'Avenuee', 'Tersane'] as const
 export type Sube = (typeof SUBELER)[number]
 
 /**
+ * Şubenin ekranda görünen adı: kayıtlı değer (süzgeç, adres, veritabanı)
+ * ASCII kalır, ad Türkçe yazılır (sunucudaki EFaturaSubesi::ADLAR ile aynı).
+ */
+export const SUBE_ADLARI: Record<Sube, string> = {
+  HQ: 'HQ',
+  Santiye: 'Şantiye',
+  Avenuee: 'Avenuee',
+  Tersane: 'Tersane',
+}
+
+/** Kayıtlı değerin adı; tanınmayan değer (eski kayıt) olduğu gibi */
+export function subeAdi(deger: string): string {
+  return (SUBE_ADLARI as Record<string, string>)[deger] ?? deger
+}
+
+/**
  * Yalnız Tüm Faturalar: şube. Otomatik değer alıcı posta kutusundan (PK)
  * hesaplanır; yetkili kullanıcı elle seçer (elle seçim önce gelir). Logo ve
  * e-Arşiv faturasında şube yok (`secilebilir: false`).

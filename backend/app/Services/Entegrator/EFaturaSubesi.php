@@ -22,6 +22,14 @@ final class EFaturaSubesi
     /** @var list<string> Elle seçilebilen şubeler (veritabanı kısıtıyla aynı) */
     public const array SUBELER = ['HQ', 'Santiye', 'Avenuee', 'Tersane'];
 
+    /**
+     * Şubenin görünen adı: kayıtlı değer ASCII kalır (süzgeç, adres, kısıt),
+     * Excel ve ekran Türkçe adı yazar (frontend SUBE_ADLARI ile aynı).
+     *
+     * @var array<string, string>
+     */
+    public const array ADLAR = ['HQ' => 'HQ', 'Santiye' => 'Şantiye', 'Avenuee' => 'Avenuee', 'Tersane' => 'Tersane'];
+
     /** Süzgeçte "şubesi olmayanlar" */
     public const string BOS = 'bos';
 
@@ -62,6 +70,14 @@ final class EFaturaSubesi
     public static function gecerli(EFatura $fatura): ?string
     {
         return $fatura->getAttribute('sube_elle') ?? self::otomatik($fatura);
+    }
+
+    /** Geçerli şubenin görünen adı (Excel); şube yoksa null. */
+    public static function gecerliAdi(EFatura $fatura): ?string
+    {
+        $sube = self::gecerli($fatura);
+
+        return $sube === null ? null : (self::ADLAR[$sube] ?? $sube);
     }
 
     /** aliciPk()'nın SQL karşılığı (sabit ifade, girdi içermez). */
