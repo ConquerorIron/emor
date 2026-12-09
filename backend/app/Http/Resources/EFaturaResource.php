@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\EFatura;
+use App\Services\Entegrator\EFaturaSubesi;
 use App\Services\Entegrator\ErpKurumVknleri;
 use App\Services\Entegrator\FaturaYonu;
 use Illuminate\Http\Request;
@@ -28,6 +29,9 @@ final class EFaturaResource extends JsonResource
 
     /** Satır başına sorgu olmasın: liste ve işlem uçları bunları yükler */
     public const ILISKILER = ['gizleyen:id,ad', 'hariciRedEden:id,ad'];
+
+    /** Tüm Faturalar: satırın posta kutusu ve şubeyi elle seçen */
+    public const TUM_ILISKILER = [...self::ILISKILER, 'entegratorBaglanti:id,saglayici', 'subeElleEden:id,ad'];
 
     /**
      * @return array<string, mixed>
@@ -68,7 +72,8 @@ final class EFaturaResource extends JsonResource
             'alici_ad_soyad' => $this->getAttribute('alici_ad_soyad'),
             // İzibiz etiketi yoksa ERP havuzundaki (TOHOM_E_FATURA) karşılığı
             'gonderici_etiketi' => $this->getAttribute('gonderici_etiketi') ?? $this->getAttribute('erp_gonderici_etiketi'),
-            'alici_etiketi' => $this->getAttribute('alici_etiketi') ?? $this->getAttribute('erp_alici_etiketi'),
+            // Alıcı PK: İzibiz listesi, yoksa SOAP zarfı, yoksa ERP havuzu (EFaturaSubesi)
+            'alici_etiketi' => EFaturaSubesi::aliciPk($this->resource),
             'irsaliye_no' => $this->getAttribute('irsaliye_no'),
             'siparis_no' => $this->getAttribute('siparis_no'),
             'siparis_tarihi' => $this->getAttribute('siparis_tarihi')?->toDateString(),
@@ -102,6 +107,27 @@ final class EFaturaResource extends JsonResource
             'gizleyen' => $this->relationLoaded('gizleyen') ? $this->gizleyen?->ad : null,
             // Yalnız Tüm Faturalar (iki sağlayıcı birlikte): satırın posta kutusu
             'saglayici' => $this->whenLoaded('entegratorBaglanti', fn (): string => $this->entegratorBaglanti->saglayici),
+            // Yalnız Tüm Faturalar: şube (elle seçim, yoksa alıcı PK'sından)
+            'sube' => $this->whenLoaded('entegratorBaglanti', fn (): array => $this->sube()),
+        ];
+    }
+
+    /**
+     * Logo ve e-Arşiv faturasında şube yoktur, elle de seçilemez (kullanıcı kararı 2026-12-09).
+     *
+     * @return array{deger: string|null, elle: bool, otomatik: string|null, eden: string|null, zaman: string|null, secilebilir: bool}
+     */
+    private function sube(): array
+    {
+        $elle = $this->sube_elle !== null;
+
+        return [
+            'deger' => EFaturaSubesi::gecerli($this->resource),
+            'elle' => $elle,
+            'otomatik' => EFaturaSubesi::otomatik($this->resource),
+            'eden' => $elle && $this->relationLoaded('subeElleEden') ? $this->subeElleEden?->ad : null,
+            'zaman' => $this->sube_elle_zamani?->toIso8601String(),
+            'secilebilir' => ! $this->entegratorBaglanti->statikMi(),
         ];
     }
 

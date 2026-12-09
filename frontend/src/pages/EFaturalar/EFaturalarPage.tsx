@@ -37,6 +37,7 @@ import {
   type GizlenenlerFiltresi,
   pdfGetir,
   type Saglayici,
+  SUBELER,
   senkronBaslat,
   senkronDurumuGetir,
   statikMi,
@@ -47,6 +48,7 @@ import { EmorVknRozeti } from '@/features/efatura/EmorVknRozeti'
 import { GecmisDugmesi } from '@/features/efatura/GecmisPenceresi'
 import { HizliFiltre } from '@/features/efatura/HizliFiltre'
 import { IslendiAnahtari } from '@/features/efatura/IslendiAnahtari'
+import { SubeSecimi } from '@/features/efatura/SubeSecimi'
 import {
   DetayDugmesi,
   EvetHayirRozeti,
@@ -78,6 +80,7 @@ const BOS_FILTRE: Omit<EFaturaFiltresi, 'baslangic' | 'bitis'> = {
   emor: '',
   sinif: '',
   entegrator: '',
+  sube: '',
   para_birimi: '',
   tip: '',
   istisna_kodu: '',
@@ -100,6 +103,9 @@ const EMOR_FILTRELERI: readonly EmorFiltresi[] = [
 ]
 
 const SINIFLAR: readonly FaturaSinifi[] = ['islendi', 'islenecek', 'red', 'red_islenmis']
+
+/** Birleşik listede "SAP (Manuel İşle)" anahtarının solunda kalan kolonlar */
+const SOL_KOLONLAR: ReadonlySet<string> = new Set(['sube', 'entegrator'])
 
 const TARIH_BICIMI = /^\d{4}-\d{2}-\d{2}$/
 
@@ -185,6 +191,7 @@ export function EFaturalarPage({
   const senkronIzni = useIzin('efatura.senkron')
   const redIzni = useIzin(`${izinOneki}.red`)
   const isleIzni = useIzin(`${izinOneki}.isle`)
+  const subeIzni = useIzin('tum_faturalar.sube')
   // RED ve işlem geçmişi uçları ekranın kapsamıyla (Tüm Faturalar / İzibiz)
   const islemEkrani = tum ? 'tum' : 'efatura'
   // Kalıcı sıralama / kolon seçimi ekran başına
@@ -266,9 +273,16 @@ export function EFaturalarPage({
 
   // Kullanıcı isteği (2026-09-24) sırasıyla; hepsi göster/gizle seçilebilir
   const secilebilirKolonlar: DataTableKolonu<EFatura>[] = [
-    // Birleşik listede en solda satırın posta kutusu (kullanıcı isteği 2026-11-20)
+    // Birleşik listede en solda şube (alıcı PK'sından ya da elle — 2026-12-09) ve
+    // satırın posta kutusu (kullanıcı isteği 2026-11-20)
     ...(tum
       ? [
+          {
+            anahtar: 'sube',
+            baslik: t('efatura.kolon.sube'),
+            siralamaAnahtari: 'sube',
+            render: (f: EFatura) => <SubeSecimi fatura={f} izinli={subeIzni} />,
+          },
           {
             anahtar: 'entegrator',
             baslik: t('efatura.kolon.entegrator'),
@@ -536,9 +550,9 @@ export function EFaturalarPage({
         </div>
       ),
     },
-    // Birleşik listede Entegratör en solda kalır (2026-11-20); ardından "SAP (Manuel
-    // İşle)" anahtarı her zaman görünür, sonra SAP | eMOR | eMOR Okudu (2026-11-26)
-    ...gorunenKolonlar.filter((kolon) => kolon.anahtar === 'entegrator'),
+    // Birleşik listede Şube ve Entegratör en solda kalır (2026-11-20, 2026-12-09); ardından
+    // "SAP (Manuel İşle)" anahtarı her zaman görünür, sonra SAP | eMOR | eMOR Okudu (2026-11-26)
+    ...gorunenKolonlar.filter((kolon) => SOL_KOLONLAR.has(kolon.anahtar)),
     ...(gelen
       ? [
           {
@@ -551,7 +565,7 @@ export function EFaturalarPage({
           },
         ]
       : []),
-    ...gorunenKolonlar.filter((kolon) => kolon.anahtar !== 'entegrator'),
+    ...gorunenKolonlar.filter((kolon) => !SOL_KOLONLAR.has(kolon.anahtar)),
   ]
 
   // Excel tablonun aynısı: görünen kolonlar, ekrandaki başlık ve sırayla
@@ -591,6 +605,10 @@ export function EFaturalarPage({
     value: d,
     label: t(`efatura.saglayici.${d}`),
   }))
+  const subeSecenekleri: SecenekOgesi[] = [
+    ...SUBELER.map((d) => ({ value: d, label: d })),
+    { value: 'bos', label: t('efatura.sube.bos') },
+  ]
   // Seçili değer yeni aralığın seçeneklerinde yoksa da görünür kalır
   // (aksi hâlde kutu "Hepsi" derken filtre isteğe gitmeye devam eder)
   const secili = (ogeler: SecenekOgesi[], deger: string) =>
@@ -768,6 +786,22 @@ export function EFaturalarPage({
             onChange={(olay) => filtreDegistir('ara', olay.target.value)}
           />
         </div>
+        {tum ? (
+          <div className="w-full sm:w-44">
+            <SelectField
+              id="efatura-sube"
+              label={t('efatura.kolon.sube')}
+              options={subeSecenekleri}
+              value={secili(subeSecenekleri, filtre.sube)}
+              onChange={(secim) =>
+                filtreDegistir('sube', (secim?.value ?? '') as EFaturaFiltresi['sube'])
+              }
+              placeholder={t('efatura.hepsi')}
+              isClearable
+              isSearchable={false}
+            />
+          </div>
+        ) : null}
         {tum ? (
           <div className="w-full sm:w-36">
             <SelectField

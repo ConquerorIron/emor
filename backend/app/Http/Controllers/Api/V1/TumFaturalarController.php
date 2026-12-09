@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\EFatura\EFaturaIslendiRequest;
 use App\Http\Requests\EFatura\EFaturaListeRequest;
 use App\Http\Requests\EFatura\EFaturaRedRequest;
+use App\Http\Requests\EFatura\EFaturaSubeRequest;
 use App\Http\Resources\EFaturaIslemiResource;
 use App\Http\Resources\EFaturaResource;
 use App\Models\EFatura;
@@ -55,7 +56,7 @@ final class TumFaturalarController extends Controller
 
         $sorgu = $this->sorgu->filtrele($tanimlar, FaturaYonu::Gelen, $filtre);
         $sayfa = $this->sorgu->sirala($sorgu->clone(), FaturaYonu::Gelen, $request->input('sirala'), $request->input('yon'))
-            ->with([...EFaturaResource::ILISKILER, 'entegratorBaglanti:id,saglayici'])
+            ->with(EFaturaResource::TUM_ILISKILER)
             ->paginate($request->sayfaBoyutu());
         request()->attributes->set(EFaturaResource::EMOR_KURUMU, true);
 
@@ -138,7 +139,7 @@ final class TumFaturalarController extends Controller
         $kayit = $islemler->redDegistir($this->kapsamdakiFatura($fatura), $request->boolean('red'), $request->neden(), $kullanici);
         request()->attributes->set(EFaturaResource::EMOR_KURUMU, true);
 
-        return new EFaturaResource($kayit->load([...EFaturaResource::ILISKILER, 'entegratorBaglanti:id,saglayici']));
+        return new EFaturaResource($kayit->load(EFaturaResource::TUM_ILISKILER));
     }
 
     /** "SAP (Manuel İşle)" (kullanıcı isteği 2026-11-26) — sağlayıcı ekranlarıyla aynı kurallar. */
@@ -149,7 +150,21 @@ final class TumFaturalarController extends Controller
         $kayit = $islemler->islendiDegistir($this->kapsamdakiFatura($fatura), $request->boolean('islendi'), $kullanici);
         request()->attributes->set(EFaturaResource::EMOR_KURUMU, true);
 
-        return new EFaturaResource($kayit->load([...EFaturaResource::ILISKILER, 'entegratorBaglanti:id,saglayici']));
+        return new EFaturaResource($kayit->load(EFaturaResource::TUM_ILISKILER));
+    }
+
+    /**
+     * Şubeyi elle seçme / elle seçimi kaldırma (2026-12-09). Yalnız bu ekranda;
+     * Logo ve e-Arşiv faturasında şube yok (422).
+     */
+    public function sube(EFaturaSubeRequest $request, int $fatura, EFaturaElleIslemleri $islemler): EFaturaResource
+    {
+        /** @var User $kullanici */
+        $kullanici = $request->user();
+        $kayit = $islemler->subeDegistir($this->kapsamdakiFatura($fatura), $request->sube(), $kullanici);
+        request()->attributes->set(EFaturaResource::EMOR_KURUMU, true);
+
+        return new EFaturaResource($kayit->load(EFaturaResource::TUM_ILISKILER));
     }
 
     /** Satırdaki "Geçmiş" penceresi (EK-03). */

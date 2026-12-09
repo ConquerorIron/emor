@@ -798,6 +798,7 @@
       "geri_yukleme_kopya": "Yedeği farklı adla geri yükleme (kopya)",
       "tum_faturalar_isle": "Tüm Faturalar'da \"SAP (Manuel İşle)\" ile işlendi işaretleme / kaldırma",
       "tum_faturalar_red": "Tüm Faturalar'da faturayı RED'e çekme / geri alma",
+      "tum_faturalar_sube": "Tüm Faturalar'da şubeyi elle seçme",
       "efatura_isle": "İzibiz faturasını \"SAP (Manuel İşle)\" ile işlendi işaretleme / kaldırma",
       "efatura_red": "İzibiz faturasını RED'e çekme / geri alma",
       "protel_faturalari_red": "Protel faturasını RED'e çekme / geri alma",
@@ -933,6 +934,7 @@
       "sap": "SAP",
       "sapManuel": "SAP (Manuel İşle)",
       "sapIsaretlenmedi": "\"SAP (Manuel İşle)\" ile işlendi işaretlenmedi.",
+      "sube": "Şube",
       "entegrator": "Entegratör",
       "siraNo": "Sıra No",
       "emorVkn": "eMOR VKN Var",
@@ -978,6 +980,16 @@
       "yalnizGizlenenler": "Yalnız Gizlenenler"
     },
     "istisnaFarkli": "Entegratördeki ve ERP'deki istisna kodu farklı",
+    "sube": {
+      "etiket": "{{no}} numaralı faturanın şubesi",
+      "otomatikSecenek": "{{sube}} (otomatik)",
+      "otomatikAciklama": "Alıcı posta kutusundan (PK) hesaplandı. Başka şube seçerek değiştirebilirsiniz.",
+      "elleAciklama": "Elle seçildi: {{kisi}}, {{zaman}}. \"Otomatik\" seçeneği elle seçimi kaldırır.",
+      "izinYok": "Şubeyi değiştirme izniniz yok",
+      "kaydedildi": "{{no}} numaralı faturanın şubesi kaydedildi.",
+      "bos": "Şubesi olmayanlar",
+      "degisim": "{{onceki}} → {{yeni}}"
+    },
     "gizleme": {
       "gizle": "Gizle",
       "geriAl": "Listeye geri al",
@@ -1045,7 +1057,8 @@
         "gizlendi": "Gizlendi",
         "gizleme_kaldirildi": "Listeye geri alındı",
         "ice_aktarildi": "Excel içe aktarıldı",
-        "ice_aktarim_geri_alindi": "İçe aktarım geri alındı"
+        "ice_aktarim_geri_alindi": "İçe aktarım geri alındı",
+        "sube_degistirildi": "Şube değiştirildi"
       }
     },
     "iceAktarim": {

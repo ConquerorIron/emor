@@ -45,6 +45,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $yukleme_id Satırı ekleyen içe aktarım partisi (EK-06) * @property string|null $erp_durumu Protel `erpStatus` (İzibiz'de null)
  * @property bool|null $yazdirildi Protel `isPrinted` (İzibiz'de null)
  * @property bool|null $otel_erp_okundu Protel `isErpRecieved` — otelin ERP'si aldı mı (İzibiz'de null; eMOR okuması `erp_okundu`)
+ * @property string|null $zarf_alici_etiketi İzibiz SOAP zarfından okunan alıcı PK (senkron listesi PK vermediğinde; IzibizZarfOkuma)
+ * @property CarbonImmutable|null $zarf_son_deneme Zarf okumasında son aranma anı
+ * @property string|null $sube_elle Elle seçilen şube (EFaturaSubesi::SUBELER); null: PK'dan hesaplanır
+ * @property int|null $sube_elle_eden_id
+ * @property CarbonImmutable|null $sube_elle_zamani
  * @property bool|null $sap_islendi SAP'ye işlendi mi. Her kaynakta (İzibiz, Protel, statik) ekrandaki "İşlendi" anahtarı elle yazar (true / NULL; reddedilmiş faturada yazılmaz ve gösterimde "Red" önce gelir); kaynaktan okunmaz
  */
 final class EFatura extends Model
@@ -198,6 +203,14 @@ final class EFatura extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function subeElleEden(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sube_elle_eden_id');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -232,6 +245,8 @@ final class EFatura extends Model
             'son_gorulme' => 'immutable_datetime',
             'gizlenme_zamani' => 'immutable_datetime',
             'harici_red_zamani' => 'immutable_datetime',
+            'zarf_son_deneme' => 'immutable_datetime',
+            'sube_elle_zamani' => 'immutable_datetime',
         ];
     }
 }

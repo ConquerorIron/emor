@@ -37,6 +37,26 @@ export interface FaturaRed {
   neden: string | null
 }
 
+/** Tüm Faturalar şubeleri (sunucudaki EFaturaSubesi::SUBELER ile aynı) */
+export const SUBELER = ['HQ', 'Santiye', 'Avenuee', 'Tersane'] as const
+
+export type Sube = (typeof SUBELER)[number]
+
+/**
+ * Yalnız Tüm Faturalar: şube. Otomatik değer alıcı posta kutusundan (PK)
+ * hesaplanır; yetkili kullanıcı elle seçer (elle seçim önce gelir). Logo ve
+ * e-Arşiv faturasında şube yok (`secilebilir: false`).
+ */
+export interface FaturaSubesi {
+  deger: Sube | null
+  elle: boolean
+  otomatik: Sube | null
+  /** Elle seçen kullanıcı ve zaman */
+  eden: string | null
+  zaman: string | null
+  secilebilir: boolean
+}
+
 function listeYolu(kapsam: FaturaKapsami, yon: FaturaYonu): string {
   return kapsam === 'tum' ? '/api/v1/tum-faturalar/faturalar' : `/api/v1/efatura/${yon}/faturalar`
 }
@@ -127,6 +147,8 @@ export interface EFatura {
   emor_kurum?: EmorKurumu
   /** Yalnız Tüm Faturalar: satırın kaynağı (XML yalnız İzibiz'de) */
   saglayici?: Saglayici
+  /** Yalnız Tüm Faturalar */
+  sube?: FaturaSubesi
 }
 
 /**
@@ -159,6 +181,7 @@ export type EFaturaIslemTuru =
   | 'gizleme_kaldirildi'
   | 'ice_aktarildi'
   | 'ice_aktarim_geri_alindi'
+  | 'sube_degistirildi'
 
 export const ISLEM_TURLERI: readonly EFaturaIslemTuru[] = [
   'red_cekildi',
@@ -169,6 +192,7 @@ export const ISLEM_TURLERI: readonly EFaturaIslemTuru[] = [
   'gizleme_kaldirildi',
   'ice_aktarildi',
   'ice_aktarim_geri_alindi',
+  'sube_degistirildi',
 ]
 
 export interface ParaBirimiOzeti {
@@ -243,6 +267,8 @@ export interface EFaturaFiltresi {
   sinif: FaturaSinifi
   /** Yalnız Tüm Faturalar: tek kaynağın faturaları */
   entegrator: '' | Saglayici
+  /** Yalnız Tüm Faturalar: şube; 'bos' = şubesi olmayanlar */
+  sube: '' | Sube | 'bos'
   para_birimi: string
   tip: string
   istisna_kodu: string
@@ -300,6 +326,7 @@ function parametreler(filtre: EFaturaFiltresi, siralama: Siralama | null): Recor
     'emor',
     'sinif',
     'entegrator',
+    'sube',
     'para_birimi',
     'tip',
     'istisna_kodu',

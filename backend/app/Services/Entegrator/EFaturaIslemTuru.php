@@ -18,4 +18,5 @@ enum EFaturaIslemTuru: string
     case GizlemeKaldirildi = 'gizleme_kaldirildi';
     case IceAktarildi = 'ice_aktarildi';
     case IceAktarimGeriAlindi = 'ice_aktarim_geri_alindi';
+    case SubeDegistirildi = 'sube_degistirildi';
 }

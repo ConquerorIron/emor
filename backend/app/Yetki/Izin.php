@@ -32,6 +32,8 @@ enum Izin: string
     case TumFaturalarIsle = 'tum_faturalar.isle';
     /** Gelen faturayı RED'e çekme / RED'i geri alma (EK-04) — her gelen fatura ekranının kendi izni */
     case TumFaturalarRed = 'tum_faturalar.red';
+    /** Şubeyi elle seçme (2026-12-09): otomatik değer alıcı PK'sından gelir */
+    case TumFaturalarSube = 'tum_faturalar.sube';
 
     /**
      * e-Fatura panosu (EK-09): portal bazında gelen / işlenen / iptal /
@@ -209,7 +211,7 @@ enum Izin: string
         return [
             $ekran('satinalma_talebi', self::SatinalmaTalebiGoruntule, self::SatinalmaTalebiGuncelle),
             $ekran('efatura_panosu', self::EfaturaPanosuGoruntule, null),
-            $ekran('tum_faturalar', self::TumFaturalarGoruntule, null, self::TumFaturalarPdf, self::TumFaturalarDisariAktar, self::TumFaturalarIsle, self::TumFaturalarRed),
+            $ekran('tum_faturalar', self::TumFaturalarGoruntule, null, self::TumFaturalarPdf, self::TumFaturalarDisariAktar, self::TumFaturalarIsle, self::TumFaturalarRed, self::TumFaturalarSube),
             $ekran('efatura_islem_gecmisi', self::EfaturaIslemGecmisiGoruntule, null),
             $ekran('efatura', self::EfaturaGoruntule, self::EfaturaSenkron, self::EfaturaPdf, self::EfaturaDisariAktar, self::EfaturaGizle, self::EfaturaIsle, self::EfaturaRed),
             $ekran('protel_faturalari', self::ProtelFaturalariGoruntule, self::ProtelFaturalariSenkron, self::ProtelFaturalariPdf, self::ProtelFaturalariDisariAktar, self::ProtelFaturalariIsle, self::ProtelFaturalariRed),

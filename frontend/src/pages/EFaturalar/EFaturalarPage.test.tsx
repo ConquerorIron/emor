@@ -1117,7 +1117,7 @@ describe('EFaturalarPage', () => {
     }
     const IZINLER = ['tum_faturalar.goruntule', 'tum_faturalar.pdf', 'tum_faturalar.disari_aktar']
 
-    it('birleşik listeyi ister; en solda Entegratör, sonra SAP (Manuel İşle), SAP, eMOR, eMOR Okudu ve eMOR VKN Var kolonu; senkron paneli yok', async () => {
+    it('birleşik listeyi ister; en solda Şube ve Entegratör, sonra SAP (Manuel İşle), SAP, eMOR, eMOR Okudu ve eMOR VKN Var kolonu; senkron paneli yok', async () => {
       api.faturalar.mockResolvedValue(BIRLESIK)
       ciz(IZINLER, 'tum')
       await screen.findByText('Otel Tedarik A.Ş.')
@@ -1134,7 +1134,8 @@ describe('EFaturalarPage', () => {
         .getAllByRole('columnheader')
         .map((th) => th.textContent?.replace(/[↕▲▼]/g, ''))
       // Kolon sırası (kullanıcı isteği 2026-11-26): SAP (Manuel İşle) | SAP | eMOR | eMOR Okudu
-      expect(basliklar.slice(2, 9)).toEqual([
+      expect(basliklar.slice(2, 10)).toEqual([
+        'Şube',
         'Entegratör',
         'SAP (Manuel İşle)',
         'SAP',
@@ -1145,18 +1146,18 @@ describe('EFaturalarPage', () => {
       ])
       // İşaretlenmemiş SAP boş ve açıklamalı — İzibiz'de de elle işaretlenebilir
       const satir = screen.getByText('OTL2026000000002').closest('tr') as HTMLElement
-      expect(satir.querySelectorAll('td')[2]).toHaveTextContent('Protel')
+      expect(satir.querySelectorAll('td')[3]).toHaveTextContent('Protel')
       const izibizSatiri = screen.getByText('ABC2026000000001').closest('tr') as HTMLElement
-      expect(izibizSatiri.querySelectorAll('td')[2]).toHaveTextContent('İzibiz')
+      expect(izibizSatiri.querySelectorAll('td')[3]).toHaveTextContent('İzibiz')
       for (const s of [satir, izibizSatiri]) {
         expect(
-          within(s.querySelectorAll('td')[4]).getByTitle(
+          within(s.querySelectorAll('td')[5]).getByTitle(
             /"SAP \(Manuel İşle\)" ile işlendi işaretlenmedi/,
           ),
         ).toHaveTextContent('—')
       }
       // İşaretleme izni yok: anahtar durumu gösterir ama kapalıdır
-      expect(within(satir.querySelectorAll('td')[3]).getByRole('switch')).toBeDisabled()
+      expect(within(satir.querySelectorAll('td')[4]).getByRole('switch')).toBeDisabled()
       expect(screen.queryByText('ERP Okudu')).not.toBeInTheDocument()
       // Senkron sağlayıcı ekranlarında: durum istenmez
       expect(api.durum).not.toHaveBeenCalled()
@@ -1295,7 +1296,7 @@ describe('EFaturalarPage', () => {
       )
     })
 
-    it('Entegratör, SAP ve eMOR VKN Var kolonlarına göre sıralanır; elle işlenen fatura "İşlendi (elle)", reddedilen Protel faturası "Red" görünür', async () => {
+    it('Şube, Entegratör, SAP ve eMOR VKN Var kolonlarına göre sıralanır; elle işlenen fatura "İşlendi (elle)", reddedilen Protel faturası "Red" görünür', async () => {
       api.faturalar.mockResolvedValue({
         ...BIRLESIK,
         data: [
@@ -1315,13 +1316,14 @@ describe('EFaturalarPage', () => {
       await screen.findAllByText('Otel Tedarik A.Ş.')
 
       const protelSatiri = screen.getByText('OTL2026000000002').closest('tr') as HTMLElement
-      expect(protelSatiri.querySelectorAll('td')[4]).toHaveTextContent('İşlendi (elle)')
+      expect(protelSatiri.querySelectorAll('td')[5]).toHaveTextContent('İşlendi (elle)')
       const redSatiri = screen.getByText('OTL2026000000003').closest('tr') as HTMLElement
-      expect(redSatiri.querySelectorAll('td')[4]).toHaveTextContent(/^Red$/)
+      expect(redSatiri.querySelectorAll('td')[5]).toHaveTextContent(/^Red$/)
       const izibizSatiri = screen.getByText('ABC2026000000001').closest('tr') as HTMLElement
-      expect(izibizSatiri.querySelectorAll('td')[4]).toHaveTextContent(/^—$/)
+      expect(izibizSatiri.querySelectorAll('td')[5]).toHaveTextContent(/^—$/)
 
       for (const [baslik, anahtar] of [
+        [/^Şube/, 'sube'],
         [/^Entegratör/, 'entegrator'],
         // "SAP (Manuel İşle)" anahtar kolonu sıralanmaz; yazı kolonu sıralanır
         [/^SAP(?! \()/, 'sap'],
@@ -1363,7 +1365,7 @@ describe('EFaturalarPage', () => {
       expect(api.excel.mock.calls[0][6]).toBe('tum')
       expect(
         (api.excel.mock.calls[0][4] as { anahtar: string }[]).map((k) => k.anahtar).slice(0, 4),
-      ).toEqual(['entegrator', 'sap', 'emor', 'erp_okundu'])
+      ).toEqual(['sube', 'entegrator', 'sap', 'emor'])
 
       const satir = screen.getByText('OTL2026000000002').closest('tr') as HTMLElement
       fireEvent.click(within(satir).getByRole('button', { name: 'PDF' }))

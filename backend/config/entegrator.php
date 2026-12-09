@@ -10,13 +10,19 @@ use App\Support\AcKapa;
 return [
     'izibiz' => [
         'ortamlar' => [
+            // soap_*: zarf başlığı okuması (Tüm Faturalar "Şube", IzibizSoapIstemcisi) —
+            // yalnız config'ten; izinli alan adı denetimi istemcide
             'test' => [
                 'api_url' => 'https://apitest.izibiz.com.tr',
                 'portal_url' => 'https://portaltest.izibiz.com.tr',
+                'soap_kimlik_url' => 'https://authenticationwstest.izibiz.com.tr/AuthenticationWS',
+                'soap_efatura_url' => 'https://efaturawstest.izibiz.com.tr/EInvoiceWS',
             ],
             'canli' => [
                 'api_url' => 'https://api.izibiz.com.tr',
                 'portal_url' => 'https://portal.izibiz.com.tr',
+                'soap_kimlik_url' => 'https://authenticationws.izibiz.com.tr/AuthenticationWS',
+                'soap_efatura_url' => 'https://efaturaws.izibiz.com.tr/EInvoiceWS',
             ],
         ],
 
@@ -37,6 +43,9 @@ return [
 
         'baglanti_zaman_asimi' => 5,
         'istek_zaman_asimi' => 20,
+        // SOAP zarf okuması bir ayın başlıklarını tek istekte alır (~1 MB, 6 sn —
+        // 2026-12-09 ölçümü); yalnız zamanlanmış işte çalışır
+        'soap_zaman_asimi' => 90,
 
         // e-Fatura listeleme (EFAT-07). Doküman azami sayfa boyutunu 100 diyor;
         // test hesabı 500'ü de kabul etti ama belgelenmemiş davranışa güvenilmez.

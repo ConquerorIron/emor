@@ -10,10 +10,11 @@ use App\Models\EntegratorBaglanti;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Ekrandan yapılan elle e-Fatura işlemleri: RED'e çekme / geri alma (EK-04),
- * "İşlendi" işareti, gizleme. Her işlem:
+ * "İşlendi" işareti, gizleme, elle şube. Her işlem:
  *
  * - satırı kilitler ve kuralı KİLİT ALTINDA denetler (Dikkat_Edilecekler G18:
  *   iki eşzamanlı istek aynı faturayı hem RED hem İşlendi yapamaz);
@@ -125,6 +126,37 @@ final class EFaturaElleIslemleri
 
         // Liste, özet, Excel ve alarmı etkiler: kim ne zaman yaptı izi kalır
         return $this->denetimeYaz($gizli ? 'e-Fatura gizlendi' : 'e-Fatura listeye geri alındı', $sonuc, $kullanici);
+    }
+
+    /**
+     * Şubeyi elle seçme (Tüm Faturalar, 2026-12-09): `null` elle seçimi
+     * kaldırır, şube yine PK'dan hesaplanır. Logo ve e-Arşiv faturasında şube
+     * yoktur (kullanıcı kararı): 422. Geçmişe görünen (elle ya da otomatik)
+     * önceki ve yeni şube yazılır.
+     */
+    public function subeDegistir(EFatura $fatura, ?string $sube, User $kullanici): EFatura
+    {
+        /** @var array{0: EFatura, 1: bool} $sonuc */
+        $sonuc = DB::transaction(function () use ($fatura, $sube, $kullanici): array {
+            $kayit = $this->kilitle($fatura);
+
+            if ($kayit->entegratorBaglanti?->statikMi() !== false) {
+                throw ValidationException::withMessages(['sube' => __('efatura.sube.statik')]);
+            }
+            if ($kayit->sube_elle === $sube) {
+                return [$kayit, false];
+            }
+
+            $onceki = EFaturaSubesi::gecerli($kayit);
+            $kayit->update($sube === null
+                ? ['sube_elle' => null, 'sube_elle_eden_id' => null, 'sube_elle_zamani' => null]
+                : ['sube_elle' => $sube, 'sube_elle_eden_id' => $kullanici->id, 'sube_elle_zamani' => now()]);
+            $this->gecmiseYaz($kayit, EFaturaIslemTuru::SubeDegistirildi, $kullanici, onceki: $onceki, yeni: EFaturaSubesi::gecerli($kayit));
+
+            return [$kayit, true];
+        });
+
+        return $this->denetimeYaz('e-Fatura şubesi değiştirildi', $sonuc, $kullanici);
     }
 
     /**

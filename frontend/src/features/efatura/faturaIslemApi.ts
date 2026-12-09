@@ -1,6 +1,6 @@
 import { api } from '@/api/client'
 
-import type { EFatura, EFaturaIslemi } from './efaturaApi'
+import type { EFatura, EFaturaIslemi, Sube } from './efaturaApi'
 
 /**
  * Faturanın açıldığı ekran: her ekranın kendi izni ve kapsamı vardır (sunucu
@@ -51,7 +51,14 @@ export async function faturaIslendiDegistir(
   return yanit.data.data
 }
 
-/** Faturanın elle işlemleri (RED, İşlendi, gizleme), en yeni üstte. */
+/** Tüm Faturalar: şubeyi elle seçme; `null` elle seçimi kaldırır (şube yine PK'dan hesaplanır). */
+export async function faturaSubeDegistir(faturaId: number, sube: Sube | null): Promise<EFatura> {
+  const yanit = await api.put<{ data: EFatura }>(`${faturaYolu('tum', faturaId)}/sube`, { sube })
+
+  return yanit.data.data
+}
+
+/** Faturanın elle işlemleri (RED, İşlendi, gizleme, şube), en yeni üstte. */
 export async function faturaGecmisiGetir(
   ekran: FaturaEkrani,
   faturaId: number,

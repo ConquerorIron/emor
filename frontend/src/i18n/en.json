@@ -798,6 +798,7 @@
       "geri_yukleme_kopya": "Restore a backup under a new name (copy)",
       "tum_faturalar_isle": "Mark / unmark invoices as processed in All Invoices (\"SAP (Manual)\")",
       "tum_faturalar_red": "Mark / unmark invoices as rejected in All Invoices",
+      "tum_faturalar_sube": "Choose the branch manually in All Invoices",
       "efatura_isle": "Mark / unmark İzibiz invoices as processed (\"SAP (Manual)\")",
       "efatura_red": "Mark / unmark İzibiz invoices as rejected",
       "protel_faturalari_red": "Mark / unmark Protel invoices as rejected",
@@ -933,6 +934,7 @@
       "sap": "SAP",
       "sapManuel": "SAP (Manual)",
       "sapIsaretlenmedi": "Not marked as processed with \"SAP (Manual)\".",
+      "sube": "Branch",
       "entegrator": "Integrator",
       "siraNo": "No.",
       "emorVkn": "eMOR VKN Exists",
@@ -978,6 +980,16 @@
       "yalnizGizlenenler": "Hidden Only"
     },
     "istisnaFarkli": "Exemption code differs between the integrator and the ERP",
+    "sube": {
+      "etiket": "Branch of invoice {{no}}",
+      "otomatikSecenek": "{{sube}} (automatic)",
+      "otomatikAciklama": "Derived from the receiver mailbox (PK). Choose another branch to change it.",
+      "elleAciklama": "Chosen manually: {{kisi}}, {{zaman}}. The \"automatic\" option removes the manual choice.",
+      "izinYok": "You do not have permission to change the branch",
+      "kaydedildi": "Branch of invoice {{no}} saved.",
+      "bos": "Without a branch",
+      "degisim": "{{onceki}} → {{yeni}}"
+    },
     "gizleme": {
       "gizle": "Hide",
       "geriAl": "Restore to list",
@@ -1045,7 +1057,8 @@
         "gizlendi": "Hidden",
         "gizleme_kaldirildi": "Restored to list",
         "ice_aktarildi": "Excel imported",
-        "ice_aktarim_geri_alindi": "Import undone"
+        "ice_aktarim_geri_alindi": "Import undone",
+        "sube_degistirildi": "Branch changed"
       }
     },
     "iceAktarim": {

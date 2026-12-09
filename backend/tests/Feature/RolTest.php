@@ -91,7 +91,7 @@ final class RolTest extends TestCase
             'e-Fatura panosu' => [['ekran' => 'efatura_panosu', 'goruntule' => 'efatura_panosu.goruntule', 'guncelle' => null, 'ekler' => []]],
             // Tüm Faturalar'ın senkronu yok
             'Tüm Faturalar' => [['ekran' => 'tum_faturalar', 'goruntule' => 'tum_faturalar.goruntule', 'guncelle' => null,
-                'ekler' => ['tum_faturalar.pdf', 'tum_faturalar.disari_aktar', 'tum_faturalar.isle', 'tum_faturalar.red']]],
+                'ekler' => ['tum_faturalar.pdf', 'tum_faturalar.disari_aktar', 'tum_faturalar.isle', 'tum_faturalar.red', 'tum_faturalar.sube']]],
             'İzibiz e-Fatura' => [['ekran' => 'efatura', 'goruntule' => 'efatura.goruntule', 'guncelle' => 'efatura.senkron',
                 'ekler' => ['efatura.pdf', 'efatura.disari_aktar', 'efatura.gizle', 'efatura.isle', 'efatura.red']]],
             'Protel' => [['ekran' => 'protel_faturalari', 'goruntule' => 'protel_faturalari.goruntule', 'guncelle' => 'protel_faturalari.senkron',

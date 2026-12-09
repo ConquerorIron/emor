@@ -191,6 +191,10 @@ Route::prefix('v1')->group(function (): void {
                 ->where('fatura', '[0-9]{1,18}')
                 ->middleware('can:tum_faturalar.isle')
                 ->name('tum_faturalar.faturalar.islendi');
+            Route::put('/tum-faturalar/faturalar/{fatura}/sube', [TumFaturalarController::class, 'sube'])
+                ->where('fatura', '[0-9]{1,18}')
+                ->middleware('can:tum_faturalar.sube')
+                ->name('tum_faturalar.faturalar.sube');
             Route::get('/tum-faturalar/faturalar/{fatura}/gecmis', [TumFaturalarController::class, 'gecmis'])
                 ->where('fatura', '[0-9]{1,18}')
                 ->name('tum_faturalar.faturalar.gecmis');

@@ -7,6 +7,7 @@ namespace App\Http\Requests\EFatura;
 use App\Models\EntegratorBaglanti;
 use App\Services\Entegrator\EFaturaExcelAktarici;
 use App\Services\Entegrator\EFaturaSorgusu;
+use App\Services\Entegrator\EFaturaSubesi;
 use App\Services\Entegrator\EmorDurumu;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,6 +41,8 @@ final class EFaturaListeRequest extends FormRequest
             'otel_erp_okundu' => ['nullable', Rule::in(['evet', 'hayir', 'bilinmiyor'])],
             // Tüm Faturalar: yalnız bir sağlayıcının faturaları
             'entegrator' => ['nullable', Rule::in(EntegratorBaglanti::GELEN_SAGLAYICILARI)],
+            // Tüm Faturalar: şube; 'bos' = şubesi olmayanlar
+            'sube' => ['nullable', Rule::in([...EFaturaSubesi::SUBELER, EFaturaSubesi::BOS])],
             'emor' => ['nullable', Rule::in([...array_column(EmorDurumu::cases(), 'value'), 'bilinmiyor'])],
             // Faturanın sınıfı (EFatura kapsamları): hızlı filtreler ve pano
             'sinif' => ['nullable', Rule::in(['islendi', 'islenecek', 'red', 'red_islenmis'])],
@@ -93,12 +96,12 @@ final class EFaturaListeRequest extends FormRequest
     }
 
     /**
-     * @return array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null}
+     * @return array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null, sube?: string|null}
      */
     public function filtre(): array
     {
-        /** @var array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null} */
-        return $this->safe()->only(['baslangic', 'bitis', 'ara', 'durum', 'erp_okundu', 'otel_erp_okundu', 'entegrator', 'emor', 'para_birimi', 'tip', 'istisna_kodu', 'istisnali', 'gizlenenler', 'emor_vkn', 'sinif', 'belge_turu']);
+        /** @var array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null, sube?: string|null} */
+        return $this->safe()->only(['baslangic', 'bitis', 'ara', 'durum', 'erp_okundu', 'otel_erp_okundu', 'entegrator', 'emor', 'para_birimi', 'tip', 'istisna_kodu', 'istisnali', 'gizlenenler', 'emor_vkn', 'sinif', 'belge_turu', 'sube']);
     }
 
     /**

@@ -74,4 +74,9 @@ return [
     'pano' => [
         'firmalar' => 'Firmalar',
     ],
+
+    // Tüm Faturalar: şube
+    'sube' => [
+        'statik' => 'Logo ve e-Arşiv faturalarında şube seçilmez.',
+    ],
 ];

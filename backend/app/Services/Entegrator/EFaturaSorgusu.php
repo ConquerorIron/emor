@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Faturalar'da sağlayıcı başına aktif tanım) + yöndür (test ve canlı hesabın
  * faturaları karışmaz). Sıralama kolonları allow-list'tir.
  *
- * @phpstan-type Filtre array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null}
+ * @phpstan-type Filtre array{baslangic: string, bitis: string, ara?: string|null, durum?: string|null, erp_okundu?: string|null, otel_erp_okundu?: string|null, entegrator?: string|null, emor?: string|null, para_birimi?: string|null, tip?: string|null, istisna_kodu?: string|null, istisnali?: string|null, gizlenenler?: string|null, emor_vkn?: string|null, sinif?: string|null, belge_turu?: string|null, sube?: string|null}
  */
 final class EFaturaSorgusu
 {
@@ -27,7 +27,7 @@ final class EFaturaSorgusu
         'irsaliye_no', 'siparis_no', 'durum', 'zarf_durumu', 'yanit_aciklamasi',
         'senaryo', 'vergi_tutari', 'erp_durumu', 'yazdirildi', 'otel_erp_okundu',
         // Tüm Faturalar; SAP ve eMOR VKN Var bütün gelen ekranlarında
-        'entegrator', 'sap', 'emor_vkn',
+        'entegrator', 'sube', 'sap', 'emor_vkn',
         // e-Arşiv / e-SMM
         'belge_turu', 'brut_tutar', 'stopaj_tutari',
     ];
@@ -86,6 +86,13 @@ final class EFaturaSorgusu
                 array_filter($tanimlar, fn (EntegratorBaglanti $t): bool => $t->saglayici === $filtre['entegrator']),
             ));
         }
+
+        // Tüm Faturalar: şube (elle ya da alıcı PK'sından); 'bos' = şubesi olmayanlar
+        match ($filtre['sube'] ?? null) {
+            null => null,
+            EFaturaSubesi::BOS => $sorgu->whereRaw(EFaturaSubesi::ifade().' IS NULL'),
+            default => $sorgu->whereRaw(EFaturaSubesi::ifade().' = ?', [$filtre['sube']]),
+        };
 
         if (($filtre['durum'] ?? null) !== null) {
             $sorgu->where('durum', $filtre['durum']);
@@ -190,6 +197,7 @@ final class EFaturaSorgusu
             'zarf_durumu' => 'gib_durum_kodu',
             'emor' => 'emor_durumu',
             'entegrator' => self::SAGLAYICI_IFADESI,
+            'sube' => EFaturaSubesi::ifade(),
             'sap' => 'sap_islendi',
             default => 'belge_tarihi',
         };
@@ -200,7 +208,7 @@ final class EFaturaSorgusu
         if ($sutun === 'emor_durumu') {
             // Aşama sırası (alfabetik değil): işlendi > havuzda > yok
             $sorgu->orderByRaw("CASE emor_durumu WHEN 'islendi' THEN 4 WHEN 'elle_islendi' THEN 3 WHEN 'havuzda' THEN 2 ELSE 1 END {$yonu}");
-        } elseif ($sutun === self::SAGLAYICI_IFADESI) {
+        } elseif (in_array($sutun, [self::SAGLAYICI_IFADESI, EFaturaSubesi::ifade()], true)) {
             $sorgu->orderByRaw("{$sutun} {$yonu}");
         } else {
             $sorgu->orderBy($sutun, $yonu);

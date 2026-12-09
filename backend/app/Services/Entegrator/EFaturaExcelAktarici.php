@@ -35,7 +35,8 @@ final class EFaturaExcelAktarici
      * @var array<string, array{0: string, 1: int}>
      */
     public const KOLONLAR = [
-        // Tüm Faturalar: satırın posta kutusu (İzibiz / Protel)
+        // Tüm Faturalar: şube (alıcı PK'sından ya da elle) ve satırın posta kutusu
+        'sube' => ['metin', 10],
         'entegrator' => ['metin', 10],
         'erp_okundu' => ['metin', 10],
         'emor' => ['metin', 14],
@@ -226,7 +227,8 @@ final class EFaturaExcelAktarici
             'gcb_tarihi' => ['tarih', $this->tarihMi($f->getAttribute('gcb_tarihi'))],
             // İzibiz etiketi yoksa ERP havuzundaki karşılığı (ekrandaki gibi)
             'gonderici_etiketi' => ['metin', $f->getAttribute('gonderici_etiketi') ?? $f->getAttribute('erp_gonderici_etiketi')],
-            'alici_etiketi' => ['metin', $f->getAttribute('alici_etiketi') ?? $f->getAttribute('erp_alici_etiketi')],
+            'alici_etiketi' => ['metin', EFaturaSubesi::aliciPk($f)],
+            'sube' => ['metin', EFaturaSubesi::gecerli($f)],
             default => ['metin', $f->getAttribute($anahtar)],
         };
     }
