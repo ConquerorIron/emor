@@ -405,7 +405,7 @@ export function EFaturaPanosuPage() {
                       />
                     ),
                   })),
-                  // Gelen faturaların şubelere dağılımı (şubesi olmayanlar sayılmaz);
+                  // İşlenecek faturaların şubelere dağılımı (şubesi olmayanlar sayılmaz);
                   // kayıt durumu sayılarından ayrı bir başlık altında
                   ...SUBELER.map((sube) => ({
                     anahtar: `sube-${sube}`,
@@ -416,7 +416,11 @@ export function EFaturaPanosuPage() {
                       <SayiBaglantisi
                         deger={p.subeler[sube]}
                         baglanabilir={sayilarBaglanir}
-                        parametreler={baglanti({ entegrator: p.saglayici, sube })}
+                        parametreler={baglanti({
+                          entegrator: p.saglayici,
+                          sinif: 'islenecek',
+                          sube,
+                        })}
                       />
                     ),
                   })),

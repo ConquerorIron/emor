@@ -11,6 +11,7 @@ use App\Models\EFaturaYuklemesi;
 use App\Models\EntegratorBaglanti;
 use App\Models\Rol;
 use App\Models\User;
+use App\Services\Entegrator\EFaturaSubesi;
 use App\Services\Entegrator\IceAktarim\EFaturaIceAktarimi;
 use App\Services\Entegrator\IceAktarim\LogoFaturaListesi;
 use App\Services\EntegratorBaglantiServisi;
@@ -163,6 +164,8 @@ final class EFaturaIceAktarimTest extends TestCase
         $this->assertNull($ilk->kaynak_id);
         $this->assertSame('aaaaaaaa-1111-4111-8111-000000000001', $ilk->ettn);
         $this->assertSame($ilk->ettn, $ilk->belge_anahtari);
+        // Listede alıcı PK yok: Haliç kutusu (şube Şantiye)
+        $this->assertSame(EFaturaSubesi::STATIK_ALICI_PK, $ilk->alici_etiketi);
         $this->assertSame('214740.5500', $ilk->tutar);
         $this->assertSame('35790.0900', $ilk->getAttribute('vergi_tutari'));
         // 18:49:46 İstanbul = 15:49:46 UTC (G17)
@@ -299,6 +302,7 @@ final class EFaturaIceAktarimTest extends TestCase
             $makbuzKaydi->getAttribute('brut_tutar'), $makbuzKaydi->getAttribute('stopaj_tutari'), $makbuzKaydi->getAttribute('vergi_tutari'),
         ]);
         $this->assertNull($makbuzKaydi->durum);
+        $this->assertSame([EFaturaSubesi::STATIK_ALICI_PK, EFaturaSubesi::STATIK_ALICI_PK], [$iptal->alici_etiketi, $makbuzKaydi->alici_etiketi]);
     }
 
     /**

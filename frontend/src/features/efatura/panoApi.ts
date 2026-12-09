@@ -11,7 +11,7 @@ export interface PanoSayilari {
   islenecek: number
   red_islenmis: number
   gizlenen: number
-  /** Gelen faturaların şubelere dağılımı (Tüm Faturalar `sube` süzgeciyle aynı) */
+  /** İşlenecek faturaların şubelere dağılımı (Tüm Faturalar `sinif=islenecek` + `sube` süzgeciyle aynı) */
   subeler: Record<Sube, number>
 }
 

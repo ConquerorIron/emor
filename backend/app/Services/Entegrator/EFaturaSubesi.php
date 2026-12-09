@@ -30,6 +30,14 @@ final class EFaturaSubesi
      */
     public const array ADLAR = ['HQ' => 'HQ', 'Santiye' => 'Şantiye', 'Avenuee' => 'Avenuee', 'Tersane' => 'Tersane'];
 
+    /**
+     * Logo ve e-Arşiv / e-SMM listelerinde alıcı posta kutusu yoktur; bu
+     * faturaların hepsi Haliç (Şantiye) kutusuna sayılır (kullanıcı kararı
+     * 2026-12-09). İçe aktarım yeni satıra yazar; eski satırları
+     * 2026_12_09_150000 migration'ı doldurdu.
+     */
+    public const string STATIK_ALICI_PK = 'urn:mail:defaultpk@halicaltinboynuz.com';
+
     /** Süzgeçte "şubesi olmayanlar" */
     public const string BOS = 'bos';
 

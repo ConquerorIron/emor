@@ -1158,7 +1158,7 @@
         "earsiv": "E-Archive / E-SMM"
       },
       "dagilimBaslik": "Invoice Distribution",
-      "subeGrubu": "Incoming Invoices by Branch",
+      "subeGrubu": "Invoices to Process by Branch",
       "portalBaslik": "Portal",
       "digerBaslik": "Other",
       "gizlenen": "hidden",

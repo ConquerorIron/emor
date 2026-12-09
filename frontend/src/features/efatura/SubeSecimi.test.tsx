@@ -17,7 +17,6 @@ const OTOMATIK: FaturaSubesi = {
   otomatik: 'Tersane',
   eden: null,
   zaman: null,
-  secilebilir: true,
 }
 
 function fatura(sube: FaturaSubesi | undefined): EFatura {
@@ -93,8 +92,8 @@ describe('SubeSecimi', () => {
     expect(kutu).toHaveAttribute('title', 'Şubeyi değiştirme izniniz yok')
   })
 
-  it('Logo ve e-Arşiv faturasında şube seçimi yoktur', () => {
-    expect(ciz(fatura({ ...OTOMATIK, deger: null, otomatik: null, secilebilir: false }))).toBeNull()
+  it('şube bilgisi gelmeyen satırda (Tüm Faturalar dışı) kutu yoktur', () => {
+    expect(ciz(fatura(undefined))).toBeNull()
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 })

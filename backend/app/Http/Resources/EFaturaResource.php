@@ -113,9 +113,9 @@ final class EFaturaResource extends JsonResource
     }
 
     /**
-     * Logo ve e-Arşiv faturasında şube yoktur, elle de seçilemez (kullanıcı kararı 2026-12-09).
+     * Şube (yalnız Tüm Faturalar: tanım ilişkisi yüklüyken).
      *
-     * @return array{deger: string|null, elle: bool, otomatik: string|null, eden: string|null, zaman: string|null, secilebilir: bool}
+     * @return array{deger: string|null, elle: bool, otomatik: string|null, eden: string|null, zaman: string|null}
      */
     private function sube(): array
     {
@@ -127,7 +127,6 @@ final class EFaturaResource extends JsonResource
             'otomatik' => EFaturaSubesi::otomatik($this->resource),
             'eden' => $elle && $this->relationLoaded('subeElleEden') ? $this->subeElleEden?->ad : null,
             'zaman' => $this->sube_elle_zamani?->toIso8601String(),
-            'secilebilir' => ! $this->entegratorBaglanti->statikMi(),
         ];
     }
 

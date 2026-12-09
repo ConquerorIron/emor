@@ -10,7 +10,6 @@ use App\Models\EntegratorBaglanti;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Ekrandan yapılan elle e-Fatura işlemleri: RED'e çekme / geri alma (EK-04),
@@ -130,9 +129,9 @@ final class EFaturaElleIslemleri
 
     /**
      * Şubeyi elle seçme (Tüm Faturalar, 2026-12-09): `null` elle seçimi
-     * kaldırır, şube yine PK'dan hesaplanır. Logo ve e-Arşiv faturasında şube
-     * yoktur (kullanıcı kararı): 422. Geçmişe görünen (elle ya da otomatik)
-     * önceki ve yeni şube yazılır.
+     * kaldırır, şube yine PK'dan hesaplanır (Logo ve e-Arşiv dahil: onların
+     * PK'sı Haliç kutusudur, 2026-12-09). Geçmişe görünen (elle ya da
+     * otomatik) önceki ve yeni şube yazılır.
      */
     public function subeDegistir(EFatura $fatura, ?string $sube, User $kullanici): EFatura
     {
@@ -140,9 +139,6 @@ final class EFaturaElleIslemleri
         $sonuc = DB::transaction(function () use ($fatura, $sube, $kullanici): array {
             $kayit = $this->kilitle($fatura);
 
-            if ($kayit->entegratorBaglanti?->statikMi() !== false) {
-                throw ValidationException::withMessages(['sube' => __('efatura.sube.statik')]);
-            }
             if ($kayit->sube_elle === $sube) {
                 return [$kayit, false];
             }

@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\EFatura;
 use App\Models\EntegratorBaglanti;
+use App\Services\Entegrator\EFaturaSubesi;
 use App\Services\EntegratorBaglantiServisi;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -125,6 +126,8 @@ class EFaturaFactory extends Factory
             'entegrator_baglanti_id' => fn (): int => app(EntegratorBaglantiServisi::class)->statikTanim($saglayici)->id,
             'yon' => 'gelen',
             'kaynak_id' => null,
+            // Listelerde alıcı PK yok; içe aktarım Haliç kutusunu yazar
+            'alici_etiketi' => EFaturaSubesi::STATIK_ALICI_PK,
             'belge_saati' => null,
             'erp_okundu' => null,
             'okundu' => null,

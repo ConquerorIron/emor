@@ -60,8 +60,8 @@ export function subeAdi(deger: string): string {
 
 /**
  * Yalnız Tüm Faturalar: şube. Otomatik değer alıcı posta kutusundan (PK)
- * hesaplanır; yetkili kullanıcı elle seçer (elle seçim önce gelir). Logo ve
- * e-Arşiv faturasında şube yok (`secilebilir: false`).
+ * hesaplanır (Logo ve e-Arşiv: Haliç kutusu); yetkili kullanıcı elle seçer
+ * (elle seçim önce gelir).
  */
 export interface FaturaSubesi {
   deger: Sube | null
@@ -70,7 +70,6 @@ export interface FaturaSubesi {
   /** Elle seçen kullanıcı ve zaman */
   eden: string | null
   zaman: string | null
-  secilebilir: boolean
 }
 
 function listeYolu(kapsam: FaturaKapsami, yon: FaturaYonu): string {

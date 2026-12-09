@@ -18,7 +18,7 @@ const ELLE_RENK = 'text-blue-900 dark:text-blue-300'
  * Tüm Faturalar "Şube" hücresi: yetkili kullanıcı seçince hemen kaydedilir;
  * "Otomatik" elle seçimi kaldırır. Satır sunucunun döndürdüğü faturayla
  * yerinde güncellenir, listeler yeniden çekilir (şube süzgeci ve sıralaması
- * değişir; F7). Logo ve e-Arşiv faturasında şube yok.
+ * değişir; F7). Şube bilgisi yalnız Tüm Faturalar yanıtında gelir.
  */
 export function SubeSecimi({ fatura, izinli }: { fatura: EFatura; izinli: boolean }) {
   const { t } = useTranslation()
@@ -39,7 +39,7 @@ export function SubeSecimi({ fatura, izinli }: { fatura: EFatura; izinli: boolea
   })
 
   const sube = fatura.sube
-  if (sube === undefined || !sube.secilebilir) {
+  if (sube === undefined) {
     return <span className="text-slate-400">—</span>
   }
 

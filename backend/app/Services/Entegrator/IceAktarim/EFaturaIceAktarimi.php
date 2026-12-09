@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Entegrator\EFaturaElleIslemleri;
 use App\Services\Entegrator\EFaturaIslemHatasi;
 use App\Services\Entegrator\EFaturaIslemTuru;
+use App\Services\Entegrator\EFaturaSubesi;
 use App\Services\Kesinti\IceAktarimTablosu;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -441,6 +442,8 @@ final class EFaturaIceAktarimi
                     'entegrator_baglanti_id' => $tanim->id,
                     'yon' => 'gelen',
                     'kaynak_id' => null,
+                    // Listelerde alıcı PK yok: hepsi Haliç kutusu (şube Şantiye)
+                    'alici_etiketi' => EFaturaSubesi::STATIK_ALICI_PK,
                     'yukleme_id' => $parti->id,
                     'ilk_gorulme' => $simdi,
                     'son_gorulme' => $simdi,

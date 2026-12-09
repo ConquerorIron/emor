@@ -18,9 +18,9 @@ use Illuminate\Support\Facades\DB;
  * ve sınıf tanımından (EFatura kapsamları) gelir: panodaki her sayı, aynı
  * tarih aralığı + `entegrator` + `sinif` süzgeciyle açılan listenin toplamına
  * eşittir. Gizlenen (bize ait olmayan) faturalar sınıflara girmez, ayrı sayılır.
- * Gelen faturaların şubelere dağılımı (kullanıcı isteği 2026-12-09) Tüm
- * Faturalar'ın şube kuralıyla (EFaturaSubesi::ifade) sayılır: `sube`
- * süzgeçli listenin toplamına eşittir.
+ * İşlenecek faturaların şubelere dağılımı (kullanıcı isteği 2026-12-09) Tüm
+ * Faturalar'ın şube kuralıyla (EFaturaSubesi::ifade) sayılır: `sinif=islenecek`
+ * + `sube` süzgeçli listenin toplamına eşittir.
  * Her sayı tek gruplu sorgudan (portal ya da ay başına ayrı sorgu yok).
  */
 final class EFaturaPanosu
@@ -54,7 +54,7 @@ final class EFaturaPanosu
             $sayilar[$sayi] = $this->tanimBasina($gorunur()->{$kapsam}());
         }
 
-        $subeler = $this->subeBasina($gorunur());
+        $subeler = $this->subeBasina($gorunur()->islenecek());
         $bosSubeler = array_fill_keys(EFaturaSubesi::SUBELER, 0);
 
         $portallar = [];
@@ -134,7 +134,7 @@ final class EFaturaPanosu
     }
 
     /**
-     * Görünür gelen faturaların şubelere dağılımı; şubesi olmayanlar sayılmaz.
+     * Faturaların (işlenecekler) şubelere dağılımı; şubesi olmayanlar sayılmaz.
      *
      * @param  Builder<EFatura>  $sorgu
      * @return array<int, array<string, int>> tanım kimliği => şube => adet

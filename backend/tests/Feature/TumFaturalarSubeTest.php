@@ -9,7 +9,6 @@ use App\Models\EFaturaIslemi;
 use App\Models\EntegratorBaglanti;
 use App\Models\Rol;
 use App\Models\User;
-use App\Services\EntegratorBaglantiServisi;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +79,6 @@ final class TumFaturalarSubeTest extends TestCase
             array_map(fn (array $f): array => [$f['belge_no'], $f['sube']['deger'], $f['alici_etiketi']], $satirlar),
         );
         $this->assertFalse($satirlar[0]['sube']['elle']);
-        $this->assertTrue($satirlar[0]['sube']['secilebilir']);
     }
 
     public function test_sube_kolonuna_gore_siralanir_ve_suzulur_elle_secim_otomatigin_onune_gecer(): void
@@ -160,25 +158,22 @@ final class TumFaturalarSubeTest extends TestCase
         $this->assertNull($fatura->refresh()->sube_elle);
     }
 
-    public function test_logo_ve_earsiv_faturasinda_sube_secilemez_ve_otomatik_sube_yoktur(): void
+    /** Logo ve e-Arşiv faturaları Haliç kutusundadır (2026-12-09): otomatik Şantiye, elle değiştirilebilir. */
+    public function test_logo_ve_earsiv_faturasinin_subesi_santiye_ve_elle_degistirilebilir(): void
     {
         $this->izibiz();
-        $statik = app(EntegratorBaglantiServisi::class);
-        $logo = EFatura::factory()->logo()->create(['entegrator_baglanti_id' => $statik->statikTanim(EntegratorBaglanti::SAGLAYICI_LOGO)->id, 'belge_no' => 'L1']);
-        $earsiv = EFatura::factory()->earsiv()->create(['entegrator_baglanti_id' => $statik->statikTanim(EntegratorBaglanti::SAGLAYICI_EARSIV)->id, 'belge_no' => 'E1']);
+        $logo = EFatura::factory()->logo()->create(['belge_no' => 'L1']);
+        $earsiv = EFatura::factory()->earsiv('makbuz')->create(['belge_no' => 'E1']);
         $kullanici = $this->izinli('tum_faturalar.goruntule', 'tum_faturalar.sube');
 
-        foreach ([$logo, $earsiv] as $fatura) {
-            $this->subeIste($kullanici, $fatura, 'HQ')->assertUnprocessable()->assertJsonValidationErrors('sube', 'hatalar');
-            $this->assertNull($fatura->refresh()->sube_elle);
-        }
-        $this->assertSame(0, EFaturaIslemi::query()->count());
-
         $satirlar = collect($this->actingAs($kullanici)->getJson(self::LISTE)->assertOk()->json('data'))->keyBy('belge_no');
-        $this->assertSame(['deger' => null, 'secilebilir' => false], [
-            'deger' => $satirlar['L1']['sube']['deger'],
-            'secilebilir' => $satirlar['L1']['sube']['secilebilir'],
-        ]);
+        $this->assertSame(['Santiye', 'Santiye'], [$satirlar['L1']['sube']['deger'], $satirlar['E1']['sube']['deger']]);
+
+        foreach ([$logo, $earsiv] as $fatura) {
+            $this->subeIste($kullanici, $fatura, 'HQ')->assertOk()->assertJsonPath('data.sube.deger', 'HQ');
+            $this->assertSame('HQ', $fatura->refresh()->sube_elle);
+        }
+        $this->assertSame(2, EFaturaIslemi::query()->where('islem', 'sube_degistirildi')->count());
     }
 
     public function test_kapsam_disindaki_fatura_404_doner(): void

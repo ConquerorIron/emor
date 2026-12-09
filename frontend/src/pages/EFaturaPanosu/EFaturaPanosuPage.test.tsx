@@ -151,18 +151,18 @@ describe('EFaturaPanosuPage', () => {
     )
     // Şube dağılımı kayıt durumu sayılarından ayrı başlık altında; şube adı Türkçe
     const grup = within(dagilim).getByRole('columnheader', {
-      name: 'Gelen Faturaların Şubelere Dağılımı',
+      name: 'İşlenecek Faturaların Şubelere Dağılımı',
     })
     expect(grup).toHaveAttribute('colspan', '4')
     expect(within(dagilim).getByRole('columnheader', { name: 'Şantiye' })).toBeInTheDocument()
-    // Gelen faturalar o portal + şube süzgeciyle açılır
+    // İşlenecek faturalar o portal + şube süzgeciyle açılır
     expect(within(izibiz).getByRole('link', { name: '1.417' })).toHaveAttribute(
       'href',
-      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&sube=Santiye',
+      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&sinif=islenecek&sube=Santiye',
     )
     expect(within(protel).getByRole('link', { name: '77' })).toHaveAttribute(
       'href',
-      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=protel&sube=Tersane',
+      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=protel&sinif=islenecek&sube=Tersane',
     )
     // Toplam satırı tablonun üstünde ve altında
     expect(within(dagilim).getAllByText('3.184')).toHaveLength(2)
