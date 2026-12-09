@@ -154,9 +154,6 @@ function ciz(izinler: string[], kapsam: 'izibiz' | 'tum' = 'izibiz') {
     sistem_yoneticisi: false,
     izinler,
     yedekleme_aktif: false,
-    izin_yonetimi_aktif: false,
-    izin_yonetimi_tum_kapsam: false,
-    izin_yonetimi_calisan: false,
   }
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
