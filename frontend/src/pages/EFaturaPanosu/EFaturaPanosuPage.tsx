@@ -16,6 +16,7 @@ import {
   type FaturaSinifi,
   GELEN_SAGLAYICILARI,
   type Saglayici,
+  SUBELER,
 } from '@/features/efatura/efaturaApi'
 import {
   type FirmaSuzgeci,
@@ -403,6 +404,19 @@ export function EFaturaPanosuPage() {
                       />
                     ),
                   })),
+                  // Gelen faturaların şubelere dağılımı (şubesi olmayanlar sayılmaz)
+                  ...SUBELER.map((sube) => ({
+                    anahtar: `sube-${sube}`,
+                    baslik: sube,
+                    hizala: 'sag' as const,
+                    render: (p: (typeof veri.portallar)[number]) => (
+                      <SayiBaglantisi
+                        deger={p.subeler[sube]}
+                        baglanabilir={sayilarBaglanir}
+                        parametreler={baglanti({ entegrator: p.saglayici, sube })}
+                      />
+                    ),
+                  })),
                   {
                     anahtar: 'cubuk',
                     baslik: '',
@@ -469,6 +483,14 @@ export function EFaturaPanosuPage() {
                         <strong className="tabular-nums">
                           {SAYI.format(veri.toplam.islenecek)}
                         </strong>
+                      ),
+                      ...Object.fromEntries(
+                        SUBELER.map((sube) => [
+                          `sube-${sube}`,
+                          <strong key={sube} className="tabular-nums">
+                            {SAYI.format(veri.toplam.subeler[sube])}
+                          </strong>,
+                        ]),
                       ),
                     },
                   },

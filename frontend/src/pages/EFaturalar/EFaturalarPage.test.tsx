@@ -154,6 +154,9 @@ function ciz(izinler: string[], kapsam: 'izibiz' | 'tum' = 'izibiz') {
     sistem_yoneticisi: false,
     izinler,
     yedekleme_aktif: false,
+    izin_yonetimi_aktif: false,
+    izin_yonetimi_tum_kapsam: false,
+    izin_yonetimi_calisan: false,
   }
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
@@ -1242,7 +1245,7 @@ describe('EFaturalarPage', () => {
       window.history.pushState(
         {},
         '',
-        '/efatura/tum?baslangic=2026-02-01&bitis=2026-02-28&entegrator=logo&sinif=red_islenmis',
+        '/efatura/tum?baslangic=2026-02-01&bitis=2026-02-28&entegrator=logo&sinif=red_islenmis&sube=Tersane',
       )
       api.faturalar.mockResolvedValue(BIRLESIK)
       try {
@@ -1256,6 +1259,7 @@ describe('EFaturalarPage', () => {
             bitis: '2026-02-28',
             entegrator: 'logo',
             sinif: 'red_islenmis',
+            sube: 'Tersane',
           }),
           VARSAYILAN_SIRALAMA,
           1,

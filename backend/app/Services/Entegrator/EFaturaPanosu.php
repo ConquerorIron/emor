@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  * ve sınıf tanımından (EFatura kapsamları) gelir: panodaki her sayı, aynı
  * tarih aralığı + `entegrator` + `sinif` süzgeciyle açılan listenin toplamına
  * eşittir. Gizlenen (bize ait olmayan) faturalar sınıflara girmez, ayrı sayılır.
+ * Gelen faturaların şubelere dağılımı (kullanıcı isteği 2026-12-09) Tüm
+ * Faturalar'ın şube kuralıyla (EFaturaSubesi::ifade) sayılır: `sube`
+ * süzgeçli listenin toplamına eşittir.
  * Her sayı tek gruplu sorgudan (portal ya da ay başına ayrı sorgu yok).
  */
 final class EFaturaPanosu
@@ -32,7 +35,7 @@ final class EFaturaPanosu
 
     /**
      * @param  list<EntegratorBaglanti>  $tanimlar
-     * @return array{portallar: list<array{saglayici: string, gelen: int, islenen: int, red: int, islenecek: int, red_islenmis: int, gizlenen: int}>, toplam: array{gelen: int, islenen: int, red: int, islenecek: int, red_islenmis: int, gizlenen: int}, aylik: list<array{saglayici: string, aylar: array<string, int>}>}
+     * @return array{portallar: list<array{saglayici: string, gelen: int, islenen: int, red: int, islenecek: int, red_islenmis: int, gizlenen: int, subeler: array<string, int>}>, toplam: array{gelen: int, islenen: int, red: int, islenecek: int, red_islenmis: int, gizlenen: int, subeler: array<string, int>}, aylik: list<array{saglayici: string, aylar: array<string, int>}>}
      */
     public function ozet(array $tanimlar, string $baslangic, string $bitis): array
     {
@@ -51,6 +54,9 @@ final class EFaturaPanosu
             $sayilar[$sayi] = $this->tanimBasina($gorunur()->{$kapsam}());
         }
 
+        $subeler = $this->subeBasina($gorunur());
+        $bosSubeler = array_fill_keys(EFaturaSubesi::SUBELER, 0);
+
         $portallar = [];
         // Pano sırası: Logo, Portal Plus (Protel), İzibiz, E-Arşiv (kullanıcının örneği)
         foreach (EntegratorBaglanti::GELEN_SAGLAYICILARI as $saglayici) {
@@ -58,10 +64,20 @@ final class EFaturaPanosu
             if ($id === false) {
                 continue;
             }
-            $portallar[] = ['saglayici' => $saglayici, ...array_map(fn (array $s): int => $s[$id] ?? 0, $sayilar)];
+            $portallar[] = [
+                'saglayici' => $saglayici,
+                ...array_map(fn (array $s): int => $s[$id] ?? 0, $sayilar),
+                'subeler' => [...$bosSubeler, ...($subeler[$id] ?? [])],
+            ];
         }
 
-        $toplam = array_map(fn (array $s): int => array_sum($s), $sayilar);
+        $toplam = [
+            ...array_map(fn (array $s): int => array_sum($s), $sayilar),
+            'subeler' => array_combine(
+                EFaturaSubesi::SUBELER,
+                array_map(fn (string $sube): int => array_sum(array_column(array_column($portallar, 'subeler'), $sube)), EFaturaSubesi::SUBELER),
+            ),
+        ];
 
         return [
             'portallar' => array_map(fn (array $p): array => $this->sirala($p), $portallar),
@@ -118,6 +134,30 @@ final class EFaturaPanosu
     }
 
     /**
+     * Görünür gelen faturaların şubelere dağılımı; şubesi olmayanlar sayılmaz.
+     *
+     * @param  Builder<EFatura>  $sorgu
+     * @return array<int, array<string, int>> tanım kimliği => şube => adet
+     */
+    private function subeBasina(Builder $sorgu): array
+    {
+        $ifade = EFaturaSubesi::ifade();
+        $satirlar = $sorgu->toBase()
+            ->selectRaw("entegrator_baglanti_id, {$ifade} as sube, count(*) as adet")
+            ->groupBy('entegrator_baglanti_id', DB::raw($ifade))
+            ->get();
+
+        $sonuc = [];
+        foreach ($satirlar as $satir) {
+            if (in_array($satir->sube, EFaturaSubesi::SUBELER, true)) {
+                $sonuc[(int) $satir->entegrator_baglanti_id][$satir->sube] = (int) $satir->adet;
+            }
+        }
+
+        return $sonuc;
+    }
+
+    /**
      * İşlenecek faturaların belge tarihi ayına göre dağılımı.
      *
      * @param  Builder<EFatura>  $sorgu
@@ -156,7 +196,7 @@ final class EFaturaPanosu
      */
     private function sirala(array $sayilar): array
     {
-        $sira = ['saglayici', 'gelen', 'islenen', 'red', 'islenecek', 'red_islenmis', 'gizlenen'];
+        $sira = ['saglayici', 'gelen', 'islenen', 'red', 'islenecek', 'red_islenmis', 'gizlenen', 'subeler'];
 
         return array_merge(array_intersect_key(array_flip($sira), $sayilar), $sayilar);
     }

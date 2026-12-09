@@ -1,7 +1,7 @@
 import { api } from '@/api/client'
 import { blobHatasiniCoz, dosyayiIndir } from '@/api/indirme'
 
-import type { FaturaSinifi, Saglayici } from './efaturaApi'
+import type { FaturaSinifi, Saglayici, Sube } from './efaturaApi'
 
 /** Panodaki sayılar: sınıflar Tüm Faturalar'ın `sinif` süzgeciyle aynı */
 export interface PanoSayilari {
@@ -11,6 +11,8 @@ export interface PanoSayilari {
   islenecek: number
   red_islenmis: number
   gizlenen: number
+  /** Gelen faturaların şubelere dağılımı (Tüm Faturalar `sube` süzgeciyle aynı) */
+  subeler: Record<Sube, number>
 }
 
 export interface PanoOzeti {

@@ -18,7 +18,16 @@ vi.mock('@/features/efatura/panoApi', () => ({
   panoFirmalariExcelIndir: api.excel,
 }))
 
-const SIFIR = { gelen: 0, islenen: 0, red: 0, islenecek: 0, red_islenmis: 0, gizlenen: 0 }
+const SUBESIZ = { HQ: 0, Santiye: 0, Avenuee: 0, Tersane: 0 }
+const SIFIR = {
+  gelen: 0,
+  islenen: 0,
+  red: 0,
+  islenecek: 0,
+  red_islenmis: 0,
+  gizlenen: 0,
+  subeler: SUBESIZ,
+}
 
 const PANO: PanoOzeti = {
   portallar: [
@@ -30,6 +39,7 @@ const PANO: PanoOzeti = {
       islenecek: 19,
       red_islenmis: 0,
       gizlenen: 0,
+      subeler: SUBESIZ,
     },
     {
       saglayici: 'protel',
@@ -39,6 +49,7 @@ const PANO: PanoOzeti = {
       islenecek: 192,
       red_islenmis: 2,
       gizlenen: 0,
+      subeler: { HQ: 33, Santiye: 401, Avenuee: 55, Tersane: 77 },
     },
     {
       saglayici: 'izibiz',
@@ -48,10 +59,19 @@ const PANO: PanoOzeti = {
       islenecek: 97,
       red_islenmis: 0,
       gizlenen: 4,
+      subeler: { HQ: 11, Santiye: 1417, Avenuee: 251, Tersane: 233 },
     },
     { saglayici: 'earsiv', ...SIFIR },
   ],
-  toplam: { gelen: 3184, islenen: 2363, red: 513, islenecek: 308, red_islenmis: 2, gizlenen: 4 },
+  toplam: {
+    gelen: 3184,
+    islenen: 2363,
+    red: 513,
+    islenecek: 308,
+    red_islenmis: 2,
+    gizlenen: 4,
+    subeler: { HQ: 44, Santiye: 1818, Avenuee: 306, Tersane: 310 },
+  },
   aylik: [
     { saglayici: 'logo', aylar: { '2026-01': 12, '2026-02': 7 } },
     { saglayici: 'protel', aylar: { '2026-01': 147 } },
@@ -129,8 +149,18 @@ describe('EFaturaPanosuPage', () => {
       'href',
       '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&gizlenenler=yalniz',
     )
+    // Şube dağılımı: gelen faturalar o portal + şube süzgeciyle açılır
+    expect(within(izibiz).getByRole('link', { name: '1.417' })).toHaveAttribute(
+      'href',
+      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=izibiz&sube=Santiye',
+    )
+    expect(within(protel).getByRole('link', { name: '77' })).toHaveAttribute(
+      'href',
+      '/efatura/tum?baslangic=2026-01-01&bitis=2026-03-15&entegrator=protel&sube=Tersane',
+    )
     // Toplam satırı tablonun üstünde ve altında
     expect(within(dagilim).getAllByText('3.184')).toHaveLength(2)
+    expect(within(dagilim).getAllByText('1.818')).toHaveLength(2)
   })
 
   it('aylık sayı yalnız o ayın işlenecek faturalarını açar; Tüm Faturalar izni yoksa sayılar bağlantı değildir', async () => {

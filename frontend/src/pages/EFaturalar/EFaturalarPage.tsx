@@ -122,7 +122,7 @@ function adrestekiDeger<T extends string>(
 
 /**
  * Adresteki süzgeç: alarm mailindeki bağlantı (?erp_okundu=hayir) ve panodaki
- * sayılar (?baslangic, bitis, entegrator, sinif, gizlenenler) listeyi o
+ * sayılar (?baslangic, bitis, entegrator, sinif, sube, gizlenenler) listeyi o
  * süzgeçle açar; panodaki sayı ile listenin toplamı aynıdır.
  */
 function adrestekiFiltre(varsayilan: EFaturaFiltresi): EFaturaFiltresi {
@@ -136,6 +136,7 @@ function adrestekiFiltre(varsayilan: EFaturaFiltresi): EFaturaFiltresi {
     erp_okundu: adrestekiDeger(parametreler, 'erp_okundu', ERP_FILTRELERI),
     entegrator: adrestekiDeger<Saglayici>(parametreler, 'entegrator', GELEN_SAGLAYICILARI),
     sinif: adrestekiDeger(parametreler, 'sinif', SINIFLAR),
+    sube: adrestekiDeger<EFaturaFiltresi['sube']>(parametreler, 'sube', [...SUBELER, 'bos']),
     gizlenenler: adrestekiDeger<GizlenenlerFiltresi>(parametreler, 'gizlenenler', [
       'dahil',
       'yalniz',
