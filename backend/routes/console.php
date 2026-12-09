@@ -44,10 +44,12 @@ Schedule::command('efatura:senkron --gun=45')
 
 // Tüm Faturalar "Şube": PK'sı olmayan İzibiz gelen faturalarının alıcı posta kutusu
 // SOAP zarf başlığından (HEADER_ONLY; okundu bayraklarını değiştirmez — İzibiz yazılı
-// cevabı + 2026-12-09 ölçümü). Eksik yoksa istek yok; ay başına bir istek
+// cevabı + 2026-12-09 ölçümü). Eksik yoksa istek yok; ay başına bir istek.
+// 5 dakikada bir: yeni gelen faturanın şubesi boş kalmasın (ERP havuzu PK'yı
+// geç verir, havuzda hiç olmayan faturanın PK'sı yalnız zarftan gelir)
 Schedule::command('efatura:zarf-oku')
-    ->hourlyAt(20)
-    ->withoutOverlapping(60);
+    ->everyFiveMinutes()
+    ->withoutOverlapping(10);
 
 // Protel — otelin posta kutusu (PRT-08). PROTEL_AKTIF kapalıyken ya da aktif
 // Protel tanımı yokken komut istek göndermeden çıkar. İzibiz'le aynı düzen:

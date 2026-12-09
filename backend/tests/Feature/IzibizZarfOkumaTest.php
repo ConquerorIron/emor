@@ -116,26 +116,30 @@ final class IzibizZarfOkumaTest extends TestCase
         $mart2 = $this->fatura('2026-03-10');
         $subat = $this->fatura('2026-02-20');
         $bulunamayan = $this->fatura('2026-02-05');
-        // Aranmaz: PK'sı var, giden, bir günden yeni aranmış, başka tanımın (Protel)
+        // Bir saatten önce aranıp bulunamamış: yeniden aranır (İzibiz'e geç düşen yeni fatura)
+        $eskiAranmis = $this->fatura('2026-01-20', ['zarf_son_deneme' => now()->subHours(2)]);
+        // Aranmaz: PK'sı var, giden, bir saatten yeni aranmış, başka tanımın (Protel)
         $pkli = $this->fatura('2026-03-03', ['alici_etiketi' => 'urn:mail:defaultpk@merkez.com']);
         $giden = $this->fatura('2026-03-04', ['yon' => 'giden']);
-        $yeniAranmis = $this->fatura('2026-01-10', ['zarf_son_deneme' => now()->subHours(2)]);
+        $yeniAranmis = $this->fatura('2026-01-10', ['zarf_son_deneme' => now()->subMinutes(30)]);
         $baska = EFatura::factory()->protel()->create(['belge_tarihi' => '2026-01-12']);
         $this->sahteIzibiz([
             '2026-03' => $this->faturaYaniti([strtoupper($mart->ettn) => 'urn:mail:defaultpk@rixostersane.com', $mart2->ettn => ' ', $pkli->ettn => 'urn:mail:defaultpk@themall.com']),
             '2026-02' => $this->faturaYaniti([$subat->ettn => 'urn:mail:defaultpk@themall.com', 'gecersiz' => 'urn:mail:x@y.com']),
+            '2026-01' => $this->faturaYaniti([$eskiAranmis->ettn => 'urn:mail:defaultpk@halicaltinboynuz.com']),
         ]);
 
         $this->artisan('efatura:zarf-oku')
-            ->expectsOutput('Zarf [canli] İzibiz: 2 istek, 4 fatura arandı, 2 PK bulundu')
+            ->expectsOutput('Zarf [canli] İzibiz: 3 istek, 5 fatura arandı, 3 PK bulundu')
             ->assertSuccessful();
 
-        $this->assertSame(['Login', 'Get:2026-03-02..2026-03-10', 'Get:2026-02-05..2026-02-20', 'Logout'], $this->islemler());
+        $this->assertSame(['Login', 'Get:2026-03-02..2026-03-10', 'Get:2026-02-05..2026-02-20', 'Get:2026-01-20..2026-01-20', 'Logout'], $this->islemler());
         $this->assertSame('urn:mail:defaultpk@rixostersane.com', $mart->refresh()->zarf_alici_etiketi);
         $this->assertSame('urn:mail:defaultpk@themall.com', $subat->refresh()->zarf_alici_etiketi);
+        $this->assertSame('urn:mail:defaultpk@halicaltinboynuz.com', $eskiAranmis->refresh()->zarf_alici_etiketi);
         $this->assertNull($mart2->refresh()->zarf_alici_etiketi);
         $this->assertNull($bulunamayan->refresh()->zarf_alici_etiketi);
-        foreach ([$mart, $mart2, $subat, $bulunamayan] as $aranan) {
+        foreach ([$mart, $mart2, $subat, $bulunamayan, $eskiAranmis] as $aranan) {
             $this->assertSame('2026-03-15 09:00:00', $aranan->zarf_son_deneme?->format('Y-m-d H:i:s'));
         }
         foreach ([$pkli, $giden, $baska] as $aranmayan) {
@@ -143,9 +147,9 @@ final class IzibizZarfOkumaTest extends TestCase
             $this->assertNull($aranmayan->zarf_alici_etiketi);
             $this->assertNull($aranmayan->zarf_son_deneme);
         }
-        $this->assertSame('2026-03-15 07:00:00', $yeniAranmis->refresh()->zarf_son_deneme?->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-03-15 08:30:00', $yeniAranmis->refresh()->zarf_son_deneme?->format('Y-m-d H:i:s'));
 
-        // Bulunamayanlar bir gün geçmeden yeniden sorulmaz: İzibiz'e istek yok
+        // Bulunamayanlar bir saat geçmeden yeniden sorulmaz: İzibiz'e istek yok
         Http::fake();
         $this->artisan('efatura:zarf-oku')->expectsOutput('Zarf [canli] İzibiz: 0 istek, 0 fatura arandı, 0 PK bulundu')->assertSuccessful();
         Http::assertNothingSent();

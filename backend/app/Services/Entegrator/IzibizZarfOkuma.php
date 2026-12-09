@@ -19,12 +19,13 @@ use Illuminate\Support\Facades\DB;
  * - Fatura başına istek yok: eksik faturaların belge tarihleri takvim ayına
  *   göre gruplanır, ay başına tek istek (yeniler önce).
  * - Aranan ama bulunamayan fatura her turda yeniden sorulmaz: `zarf_son_deneme`
- *   yazılır, bir gün sonra yeniden aranır.
+ *   yazılır, bir saat sonra yeniden aranır (İzibiz'e henüz düşmemiş yeni
+ *   fatura günlerce şubesiz kalmasın).
  * - İzibiz'de hiçbir şey değişmez (IzibizSoapIstemcisi kilidi).
  */
 final class IzibizZarfOkuma
 {
-    private const int YENIDEN_DENEME_SAAT = 24;
+    private const int YENIDEN_DENEME_SAAT = 1;
 
     private const int YAZMA_PARTISI = 500;
 
@@ -102,7 +103,7 @@ final class IzibizZarfOkuma
     }
 
     /**
-     * PK'sı hiçbir kaynaktan gelmemiş, hiç aranmamış ya da bir günden önce
+     * PK'sı hiçbir kaynaktan gelmemiş, hiç aranmamış ya da bir saatten önce
      * aranmış İzibiz gelen faturaları.
      *
      * @return Builder<EFatura>
